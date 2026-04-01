@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>诗境体验馆 - 意境交互大赏</title>
+    <style>
+        :root {
+            --ink: #2c3e50;
+            --paper: #f2ede4;
+            --gold: #c6a052;
+            --red: #8e2121;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--paper);
+            font-family: "STKaiti", "KaiTi", "STSong", "SimSun", serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        /* 宣纸背景纹理 */
+        body::after {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url('https://www.transparenttextures.com/patterns/handmade-paper.png');
+            opacity: 0.6;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* 标题区域 */
+        .header {
+            text-align: center;
+            margin-top: 8vh;
+            margin-bottom: 6vh;
+            z-index: 10;
+        }
+        
+        .header h1 {
+            font-size: 3.5rem;
+            color: var(--ink);
+            letter-spacing: 15px;
+            margin: 0;
+            text-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            color: #666;
+            letter-spacing: 5px;
+            margin-top: 15px;
+        }
+
+        /* 导航网格布局 */
+        .nav-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+            z-index: 10;
+            width: 100%;
+            max-width: 1000px;
+            padding: 0 20px;
+            box-sizing: border-box;
+        }
+
+        .row-1 {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            width: 100%;
+        }
+
+        .row-2 {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+            max-width: 600px; /* 让第二行的卡片稍微宽一点，显得稳重 */
+        }
+
+        /* 卡片样式 */
+        .nav-card {
+            background: rgba(255, 255, 255, 0.4);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            padding: 30px 20px;
+            text-decoration: none;
+            color: var(--ink);
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            flex: 1;
+            min-width: 200px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+        }
+
+        .nav-card::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 3px;
+            background: var(--ink);
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+
+        .nav-card:hover {
+            transform: translateY(-10px);
+            background: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.08);
+            border-color: var(--gold);
+        }
+
+        .nav-card:hover::before {
+            transform: scaleX(1);
+            background: var(--gold);
+        }
+
+        .card-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .card-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            letter-spacing: 4px;
+            margin-bottom: 10px;
+        }
+
+        .card-desc {
+            font-size: 0.9rem;
+            color: #777;
+            letter-spacing: 1px;
+            line-height: 1.5;
+        }
+
+        /* 第二行特殊强调 */
+        .row-2 .nav-card {
+            border-left: 3px solid var(--red);
+        }
+        .row-2 .nav-card:hover::before {
+            background: var(--red);
+        }
+
+        /* 可拖拽将军样式 */
+        #general-sprite {
+            position: fixed;
+            bottom: 30px;
+            right: 40px;
+            width: 100px;
+            height: 120px;
+            z-index: 9999;
+            cursor: grab;
+            filter: drop-shadow(2px 5px 5px rgba(0,0,0,0.3));
+            transition: transform 0.2s ease;
+            user-select: none;
+        }
+
+        #general-sprite:hover {
+            transform: scale(1.05);
+        }
+
+        #general-sprite:active {
+            cursor: grabbing;
+        }
+        
+        /* 提示文字 */
+        .tooltip {
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            font-family: sans-serif;
+        }
+        
+        #general-sprite:hover .tooltip {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>诗境体验馆</h1>
+        <p>融光影于诗词，泼丹青于乱世</p>
+    </div>
+
+    <div class="nav-container">
+        <div class="row-1">
+            <a href="光.html" class="nav-card">
+                <span class="card-icon">🏮</span>
+                <div class="card-title">光</div>
+                <div class="card-desc">光影调律位<br>择一纸诗心，调三寸微光</div>
+            </a>
+            
+            <a href="色.html" class="nav-card">
+                <span class="card-icon">🖌️</span>
+                <div class="card-title">色</div>
+                <div class="card-desc">丹青墨韵<br>填词辨墨，成丹青圣手</div>
+            </a>
+            
+            <a href="影.html" class="nav-card">
+                <span class="card-icon">🕰</span>
+                <div class="card-title">影</div>
+                <div class="card-desc">晷迹观时<br>拨动日晷，观流光变幻</div>
+
+            </a>
+        </div>
+
+        <div class="row-2">
+            <a href="雁门关意境.html" class="nav-card">
+                <span class="card-icon">⚔️</span>
+                <div class="card-title">雁门太守行</div>
+                <div class="card-desc">意境观察室<br>黑云压城，甲光向日，玉龙出鞘</div>
+            </a>
+        </div>
+    </div>
+
+    <div id="general-sprite" title="点击呼叫智能体导师">
+        <div class="tooltip">点击与我对话！可拖拽</div>
+        <svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+            <path d="M 20 60 Q 10 90 0 110 L 100 110 Q 90 90 80 60 Z" fill="#b02a2a"/>
+            <path d="M 30 60 L 70 60 L 80 110 L 20 110 Z" fill="#d4af37"/>
+            <path d="M 30 60 L 70 60 L 65 110 L 35 110 Z" fill="#b38f29"/>
+            <path d="M 35 70 L 65 70 M 35 85 L 65 85 M 35 100 L 65 100" stroke="#8a6d1c" stroke-width="3"/>
+            <circle cx="50" cy="45" r="22" fill="#ffe0bd"/>
+            <ellipse cx="42" cy="42" rx="3" ry="4" fill="#333"/>
+            <ellipse cx="58" cy="42" rx="3" ry="4" fill="#333"/>
+            <path d="M 38 35 Q 42 33 46 36" stroke="#333" stroke-width="2" fill="none"/>
+            <path d="M 62 35 Q 58 33 54 36" stroke="#333" stroke-width="2" fill="none"/>
+            <path d="M 45 55 Q 35 60 30 70 M 55 55 Q 65 60 70 70" stroke="#333" stroke-width="2.5" fill="none"/>
+            <path d="M 47 52 Q 50 55 53 52" stroke="#333" stroke-width="2" fill="none"/>
+            <path d="M 25 40 Q 50 10 75 40 L 78 50 L 22 50 Z" fill="#444"/>
+            <path d="M 22 45 L 78 45" stroke="#d4af37" stroke-width="4"/>
+            <circle cx="50" cy="20" r="5" fill="#d4af37"/>
+            <path d="M 50 15 Q 65 -5 85 15" stroke="#e32636" stroke-width="5" fill="none" stroke-linecap="round"/>
+        </svg>
+    </div>
+
+    <script>
+        const general = document.getElementById('general-sprite');
+        
+        let isDragging = false;
+        let isMoved = false; // 用于区分是“点击”还是“拖拽”
+        let startMouseX, startMouseY;
+        let startElemX, startElemY;
+
+        general.addEventListener('mousedown', (e) => {
+            e.preventDefault(); // 防止默认的拖拽文字/图片行为
+            isDragging = true;
+            isMoved = false;
+
+            startMouseX = e.clientX;
+            startMouseY = e.clientY;
+            
+            // 获取当前元素的实际 left 和 top
+            const rect = general.getBoundingClientRect();
+            startElemX = rect.left;
+            startElemY = rect.top;
+
+            // 为了支持拖拽，我们将元素改为相对于左上角定位
+            general.style.right = 'auto';
+            general.style.bottom = 'auto';
+            general.style.left = startElemX + 'px';
+            general.style.top = startElemY + 'px';
+
+            document.addEventListener('mousemove', onMouseMove);
+            document.addEventListener('mouseup', onMouseUp);
+        });
+
+        function onMouseMove(e) {
+            if (!isDragging) return;
+
+            const dx = e.clientX - startMouseX;
+            const dy = e.clientY - startMouseY;
+
+            // 只有移动超过 3 像素，才判定为“拖拽”，否则视为防抖动
+            if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
+                isMoved = true;
+            }
+
+            // 限制在屏幕范围内
+            let newX = startElemX + dx;
+            let newY = startElemY + dy;
+            
+            const maxX = window.innerWidth - general.offsetWidth;
+            const maxY = window.innerHeight - general.offsetHeight;
+
+            newX = Math.max(0, Math.min(newX, maxX));
+            newY = Math.max(0, Math.min(newY, maxY));
+
+            general.style.left = newX + 'px';
+            general.style.top = newY + 'px';
+        }
+
+        function onMouseUp(e) {
+            isDragging = false;
+            document.removeEventListener('mousemove', onMouseMove);
+            document.removeEventListener('mouseup', onMouseUp);
+        }
+
+        // 处理点击事件
+        general.addEventListener('click', (e) => {
+            // 如果发生了位移（拖拽），则不触发跳转
+            if (isMoved) {
+                e.preventDefault();
+                return;
+            }
+            // 纯点击，跳转到智能体页面
+            window.open('https://www.coze.cn/store/agent/7622936106199253002?bot_id=true', '_blank');
+        });
+    </script>
+</body>
+</html>
